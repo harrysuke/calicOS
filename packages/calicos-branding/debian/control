@@ -1,0 +1,23 @@
+Source: calicos-branding
+Section: misc
+Priority: optional
+Maintainer: calicOS Build <build@calicos.example>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://calicos.example/
+
+Package: calicos-branding
+Architecture: all
+Depends: ${misc:Depends},
+         base-files,
+         fontconfig
+Recommends: plymouth,
+            grub2-common
+Description: calicOS visual identity and release metadata
+ Ships the calicOS mark, wallpapers, Plymouth splash, GRUB theme, GDM artwork
+ and the distribution identity files (/usr/lib/os-release, /etc/issue,
+ /etc/lsb-release).
+ .
+ Files that belong to base-files or gdm3 are installed over a dpkg diversion,
+ so a base-files upgrade cannot silently revert the calicOS identity.

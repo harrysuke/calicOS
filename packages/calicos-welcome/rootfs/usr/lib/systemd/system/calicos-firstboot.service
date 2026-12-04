@@ -1,0 +1,18 @@
+[Unit]
+Description=calicOS first boot adjustments
+Documentation=https://calicos.example/
+# Only runs on a system that was installed from the live medium and has not
+# been cleaned up yet; firstboot.sh removes the file this condition watches.
+ConditionPathExists=/usr/share/applications/calicos-installer.desktop
+After=local-fs.target
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/calicos/firstboot.sh
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

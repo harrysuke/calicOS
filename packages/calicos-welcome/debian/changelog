@@ -1,0 +1,6 @@
+calicos-welcome (1.0) unstable; urgency=medium
+
+  * Initial release for calicOS 1.0 "Aegean".
+  * GTK4/libadwaita welcome window, calicos-info, first-boot cleanup unit.
+
+ -- calicOS Build <build@calicos.example>  Fri, 04 Dec 2026 10:00:00 +0000

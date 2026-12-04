@@ -1,0 +1,61 @@
+#!/bin/sh
+# Shrink the chroot and give the image a clean identity.
+#
+# Everything here runs at the end of the chroot stage, after all packages are
+# installed, so it is the last chance to remove build residue. The rule for
+# this hook: only delete things that are *reconstructible* or that must be
+# unique per machine.
+set -e
+
+echo "calicOS: cleaning chroot"
+
+# --- package manager residue -------------------------------------------------
+# calicos-meta has no files and nothing depends on it, so apt's autoremove
+# treats it as dead weight and purges it - taking our OS definition with it.
+# live-build also installs GRUB temporarily for the ISO's EFI image and then
+# autoremoves it, which would leave an installed calicOS without the signed
+# kernel chain that decisions D5/D6 depend on. Mark all of them manual.
+apt-mark manual calicos-meta grub-efi-amd64-signed grub-efi-amd64-bin \
+    grub-efi-amd64-unsigned shim-signed grub-pc-bin grub-common \
+    >/dev/null 2>&1 || true
+
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+rm -rf /var/cache/apt/archives/*.deb
+rm -rf /var/cache/apt/*.bin
+rm -rf /var/cache/debconf/*.dat-old
+
+# Changelogs are the largest part of /usr/share/doc and are available online.
+find /usr/share/doc -type f -name 'changelog*' -delete 2>/dev/null || true
+find /usr/share/doc -type f -name 'NEWS*' -delete 2>/dev/null || true
+
+# --- machine identity --------------------------------------------------------
+# A shared machine-id makes every calicOS install look like the same host to
+# journald, DHCP clients and anything else that keys off it. An empty file is
+# the documented way to say "generate one on first boot".
+: >/etc/machine-id
+if [ -f /var/lib/dbus/machine-id ] && [ ! -L /var/lib/dbus/machine-id ]; then
+	: >/var/lib/dbus/machine-id
+fi
+
+# Host keys must be generated per machine, never shipped.
+rm -f /etc/ssh/ssh_host_* 2>/dev/null || true
+
+# --- transient state ---------------------------------------------------------
+rm -rf /tmp/* /var/tmp/* 2>/dev/null || true
+rm -f /var/log/*.log /var/log/*.gz /var/log/lastlog 2>/dev/null || true
+rm -rf /var/lib/systemd/random-seed 2>/dev/null || true
+: >/var/log/wtmp 2>/dev/null || true
+: >/var/log/btmp 2>/dev/null || true
+
+# --- initramfs ---------------------------------------------------------------
+# Rebuild once, at the very end, so the calicOS Plymouth theme and live-boot
+# are actually inside the initrd. Installing calicos-branding after the kernel
+# does not trigger this on its own.
+if [ -x /usr/sbin/update-initramfs ]; then
+	echo "calicOS: rebuilding initramfs"
+	update-initramfs -u -k all
+fi
+
+echo "calicOS: chroot cleanup done"
+exit 0

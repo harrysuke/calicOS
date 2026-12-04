@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to calicOS
+Comment=What calicOS is, and where to go next
+Exec=calicos-welcome --force
+Icon=calicos-logo
+Terminal=false
+Categories=System;
+Keywords=welcome;about;release;help;
+StartupNotify=true

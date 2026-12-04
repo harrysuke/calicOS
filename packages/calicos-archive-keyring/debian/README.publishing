@@ -1,0 +1,31 @@
+Publishing the calicOS archive
+==============================
+
+The overlay repository carries the calicos-* packages only. Users keep
+Debian's trixie and trixie-security sources; this repo exists so that a machine
+installed with calicOS 1.0 receives the 1.1 branding and fixes through
+`apt upgrade` instead of a reinstall (update model D4).
+
+One-time setup
+--------------
+
+  gpg --batch --passphrase '' --quick-gen-key \
+      "calicOS Archive <archive@calicos.example>" rsa4096 sign never
+
+  gpg --export --armor "calicos@calicos.example" \
+      > branding/keys/calicos-archive-keyring.gpg
+
+Commit that keyring. calicos-archive-keyring's postinst enables the apt source
+on the next install once the file is present.
+
+Publishing a release
+--------------------
+
+  make debs                       # build every calicos-*.deb
+  aptly repo add calicos out/debs/*.deb
+  aptly publish update trixie .   # regenerate the signed Release file
+  make sign-iso                   # detached GPG signature over the ISO
+
+The `Release` file must be signed with the same key as the keyring, and the
+download page must publish the ISO's SHA256 and signature together (see
+docs/00-architecture-review.md section 9.4).

@@ -1,0 +1,26 @@
+Source: calicos-welcome
+Section: gnome
+Priority: optional
+Maintainer: calicOS Build <build@calicos.example>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://calicos.example/
+
+Package: calicos-welcome
+Architecture: all
+Depends: ${misc:Depends},
+         python3,
+         python3-gi,
+         gir1.2-gtk-4.0,
+         gir1.2-adw-1,
+         calicos-branding (>= 1.0)
+Recommends: calamares
+Description: calicOS first-run welcome and system information
+ A small GTK4/libadwaita application that orients a new user: what calicOS
+ is, how to install it if this is the live session, where the release notes
+ and issue tracker live.
+ .
+ Also ships calicos-info, a one-screen summary of the running build, and a
+ first-boot unit that removes the live-only installer entry once the system
+ has been written to disk.

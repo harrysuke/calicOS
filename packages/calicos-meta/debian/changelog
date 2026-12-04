@@ -1,0 +1,7 @@
+calicos-meta (1.0) unstable; urgency=medium
+
+  * Initial release for calicOS 1.0 "Aegean".
+  * GNOME 48 desktop task, Debian signed kernel, non-free firmware,
+    Calamares installer, calicos-* packages and the application set.
+
+ -- calicOS Build <build@calicos.example>  Fri, 04 Dec 2026 10:00:00 +0000

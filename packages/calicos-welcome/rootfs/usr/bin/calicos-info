@@ -1,0 +1,61 @@
+#!/bin/sh
+# calicos-info - one screen summary of the running calicOS build.
+#
+# Exists so a bug report can start with facts instead of "it doesn't work".
+# Output is stable and plain text: safe to paste into an issue.
+set -eu
+
+read_var() {
+	# read_var FILE KEY -> value with surrounding quotes stripped
+	sed -n "s/^$2=//p" "$1" 2>/dev/null | head -n 1 | sed 's/^"//; s/"$//'
+}
+
+osr=/usr/lib/os-release
+pretty=$(read_var "$osr" PRETTY_NAME)
+[ -n "$pretty" ] || pretty="calicOS (unknown version)"
+
+printf '%s\n' "$pretty"
+
+# Base system: the diverted original os-release is the authoritative record of
+# which Debian release this image was built from.
+if [ -r /usr/lib/os-release.calicos-orig ]; then
+	base=$(read_var /usr/lib/os-release.calicos-orig PRETTY_NAME)
+else
+	base="Debian $(cat /etc/debian_version 2>/dev/null || echo unknown)"
+fi
+
+printf '  base       %s\n' "$base"
+printf '  kernel     %s\n' "$(uname -r)"
+
+if [ -r /etc/calicos/build-info ]; then
+	for key in BUILD_ID BUILD_DATE GIT_COMMIT SNAPSHOT; do
+		value=$(read_var /etc/calicos/build-info "$key")
+		[ -n "$value" ] || continue
+		printf '  %-10s %s\n' "$(printf '%s' "$key" | tr 'A-Z_' 'a-z-')" "$value"
+	done
+fi
+
+if command -v gnome-shell >/dev/null 2>&1; then
+	printf '  desktop    %s (%s)\n' "$(gnome-shell --version 2>/dev/null)" "${XDG_SESSION_TYPE:-unknown}"
+fi
+
+if grep -q 'boot=live' /proc/cmdline 2>/dev/null; then
+	printf '  session    live medium\n'
+else
+	printf '  session    installed\n'
+fi
+
+if [ -d /sys/firmware/efi ]; then
+	sb=unknown
+	if command -v mokutil >/dev/null 2>&1; then
+		case "$(mokutil --sb-state 2>/dev/null)" in
+		*enabled*) sb=enabled ;;
+		*disabled*) sb=disabled ;;
+		esac
+	fi
+	printf '  firmware   UEFI (Secure Boot: %s)\n' "$sb"
+else
+	printf '  firmware   BIOS\n'
+fi
+
+exit 0

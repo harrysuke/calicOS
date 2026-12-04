@@ -1,0 +1,22 @@
+// calicOS: turn on unattended security upgrades by default.
+//
+// This is the operational half of the update model (decision D4): the package
+// and repository layout make patches *available*, this makes them *arrive*.
+// Without it, a user who never opens a terminal is running an unpatched system
+// a month after install.
+//
+// The Origins-Pattern below is a superset of Debian's default
+// (see /etc/apt/apt.conf.d/50unattended-upgrades): Debian security, plus the
+// calicos origin so our own fixes ship automatically too. Because apt applies
+// the last matching definition, this file intentionally replaces the list.
+
+Unattended-Upgrade::Origins-Pattern {
+        "origin=Debian,codename=${distro_codename},label=Debian-Security";
+        "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
+        "origin=calicOS,label=calicOS";
+};
+
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::Download-Upgradeable-Packages "1";
+APT::Periodic::AutocleanInterval "7";

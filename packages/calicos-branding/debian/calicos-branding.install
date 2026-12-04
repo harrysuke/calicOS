@@ -1,0 +1,2 @@
+rootfs/usr/* usr
+rootfs/etc/* etc

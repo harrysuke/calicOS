@@ -1,0 +1,41 @@
+# calicOS installer branding.
+#
+# Calamares merges this file over its built-in defaults, so only the keys we
+# actually change are listed. Written for Calamares 3.3.x as shipped in Debian
+# trixie; 3.2 also accepts this shape.
+
+---
+componentName: calicos
+
+# Use Calamares' native welcome page. If a future release makes the QML
+# welcome mandatory, add show.qml here rather than flipping this flag.
+welcomeStyleCalamares: true
+
+windowExpanding: normal
+windowSize: 1024px, 700px
+
+strings:
+    productName:          "calicOS 1.0"
+    shortProductName:     "calicOS"
+    version:              "1.0 (Aegean)"
+    shortVersion:         "1.0"
+    versionedName:        "calicOS 1.0 (Aegean)"
+    shortVersionedName:   "calicOS 1.0"
+    bootloaderEntryName:  "calicOS"
+    productUrl:           "https://calicos.example/"
+    supportUrl:           "https://calicos.example/support/"
+    releaseNotesUrl:      "https://calicos.example/releases/1.0/"
+    knownIssuesUrl:       "https://calicos.example/issues/"
+    donateUrl:            "https://calicos.example/donate/"
+
+images:
+    productLogo:    "productLogo.png"
+    productIcon:    "productIcon.png"
+    productWelcome: "welcome.png"
+    watermark:      "watermark.png"
+
+style:
+    sidebarBackground:    "#0a2233"
+    sidebarText:          "#e6f1f5"
+    sidebarTextSelect:    "#ffffff"
+    sidebarTextHighlight: "#56aaba"

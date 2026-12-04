@@ -1,0 +1,82 @@
+# calicOS 1.0 "Aegean" - system-wide desktop defaults.
+#
+# This is the single source of truth for the calicOS look. It is compiled into
+# /etc/dconf/db/local by `dconf update` (see debian/calicos-defaults.postinst)
+# and applies to every user, including accounts that already exist.
+#
+# Why not /etc/skel: skel only affects accounts created *after* the change, so
+# defaults pushed in 1.2 would never reach a machine installed with 1.0. The
+# dconf system database is the only mechanism that retrofits existing users.
+#
+# GNOME 48 notes (see docs/00-architecture-review.md section 9):
+#   * accent-color is honoured by both libadwaita and the shell - it is the
+#     single highest-leverage key in this file.
+#   * libadwaita ignores GTK themes; icons and fonts are the reliable layers.
+
+[org/gnome/desktop/interface]
+accent-color='blue'
+color-scheme='prefer-dark'
+font-name='Inter 11'
+document-font-name='Inter 11'
+monospace-font-name='JetBrains Mono 10'
+icon-theme='Papirus-Dark'
+cursor-theme='Adwaita'
+cursor-size=24
+text-scaling-factor=1.0
+clock-show-weekday=true
+clock-show-seconds=false
+show-battery-percentage=true
+enable-hot-corners=true
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/calicos/calicos-aegean-light.png'
+picture-uri-dark='file:///usr/share/backgrounds/calicos/calicos-aegean-dark.png'
+picture-options='zoom'
+primary-color='#0a2233'
+color-shading-type='solid'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/calicos/calicos-aegean-light.png'
+picture-uri-dark='file:///usr/share/backgrounds/calicos/calicos-aegean-dark.png'
+picture-options='zoom'
+primary-color='#0a2233'
+lock-enabled=true
+lock-delay=uint32 0
+
+[org/gnome/desktop/wm/preferences]
+button-layout='appmenu:minimize,maximize,close'
+action-middle-click-titlebar='minimize'
+
+[org/gnome/desktop/session]
+idle-delay=uint32 600
+
+[org/gnome/desktop/peripherals/touchpad]
+tap-to-click=true
+two-finger-scrolling-enabled=true
+
+[org/gnome/desktop/datetime]
+automatic-timezone=true
+
+[org/gnome/desktop/calendar]
+show-weekdate=true
+
+[org/gnome/desktop/privacy]
+report-technical-problems=false
+
+[org/gnome/mutter]
+experimental-features=['scale-monitor-framebuffer']
+
+[org/gnome/shell]
+# calicOS ships its own welcome app; suppress GNOME's post-login tour.
+welcome-dialog-last-shown-version='99.0'
+favorite-apps=['firefox-esr.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'org.gnome.TextEditor.desktop', 'libreoffice-writer.desktop', 'calicos-welcome.desktop', 'org.gnome.Software.desktop']
+
+[org/gnome/nautilus/preferences]
+default-folder-viewer='list-view'
+
+[org/gnome/software]
+download-updates=true
+download-updates-notify=true
+
+[org/gtk/gtk4/settings/file-chooser]
+sort-directories-first=true

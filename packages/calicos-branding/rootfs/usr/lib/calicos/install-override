@@ -1,0 +1,36 @@
+#!/bin/sh
+# calicos-install-override SRC DEST [PACKAGE]
+#
+# Install a calicOS file at a path that another Debian package also owns
+# (base-files owns /etc/issue, /usr/lib/os-release, gdm3 owns
+# /etc/gdm3/greeter.dconf-defaults). A plain "cp" there is the classic respin
+# mistake: the next `apt upgrade` silently replaces the file with Debian's.
+#
+# dpkg-divert renames the package's copy to DEST.calicos-orig and redirects all
+# future dpkg unpacks of DEST to that name, so:
+#   * our file survives upgrades of the owning package;
+#   * the calling package's prerm can undo it cleanly;
+#   * nothing is installed that dpkg does not know about.
+#
+# PACKAGE must match the --package value used to remove the diversion later;
+# it defaults to calicos-branding, which owns this helper.
+set -e
+
+src=${1:?usage: calicos-install-override SRC DEST [PACKAGE]}
+dest=${2:?usage: calicos-install-override SRC DEST [PACKAGE]}
+owner=${3:-calicos-branding}
+
+[ -r "$src" ] || { echo "calicos-install-override: missing $src" >&2; exit 1; }
+
+# /etc/os-release is a symlink to /usr/lib/os-release in Debian. Write through
+# it rather than replacing the link (which would collide on the next upgrade).
+if [ -L "$dest" ]; then
+	dest=$(readlink -f "$dest") || exit 1
+fi
+
+if [ -e "$dest" ] && [ ! -e "$dest.calicos-orig" ]; then
+	dpkg-divert --package "$owner" \
+		--divert "$dest.calicos-orig" --rename "$dest" >/dev/null
+fi
+
+install -D -m 0644 "$src" "$dest"

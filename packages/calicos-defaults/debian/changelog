@@ -1,0 +1,9 @@
+calicos-defaults (1.0) unstable; urgency=medium
+
+  * Initial release for calicOS 1.0 "Aegean".
+  * dconf system database: accent colour, wallpaper pair, Papirus-Dark icons,
+    Inter typography, GNOME shell and mutter behaviour.
+  * GDM greeter configuration installed over a diversion of gdm3's copy.
+  * sysctl, journald, GRUB branding and apt defaults.
+
+ -- calicOS Build <build@calicos.example>  Fri, 04 Dec 2026 10:00:00 +0000

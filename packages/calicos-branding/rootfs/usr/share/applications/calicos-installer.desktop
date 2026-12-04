@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Install calicOS
+GenericName=Install the operating system
+Comment=Erase this computer or install alongside your current system
+Exec=calicos-installer
+Icon=calicos-logo
+Terminal=false
+Categories=System;Settings;
+Keywords=install;calamares;setup;erase;disk;
+StartupNotify=true

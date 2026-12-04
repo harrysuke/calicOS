@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=calicOS Aegean
+Description=A tide rising against the calicOS mark
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/calicos
+ScriptFile=/usr/share/plymouth/themes/calicos/calicos.script

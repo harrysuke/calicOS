@@ -1,0 +1,58 @@
+/* calicOS installer stylesheet.
+ *
+ * Calamares 3.3 renders most pages in QML, so a Qt style sheet only reaches
+ * the classic widgets (message boxes, dialogs, the partition view). The
+ * branding colours in branding.desc are the authoritative source; this file
+ * only aligns the leftover widgets with them.
+ */
+
+QWidget {
+    color: #16222b;
+}
+
+QPushButton {
+    background-color: #12566b;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 18px;
+    min-width: 88px;
+}
+
+QPushButton:hover {
+    background-color: #1a6f89;
+}
+
+QPushButton:disabled {
+    background-color: #b9c6cc;
+    color: #6b7b84;
+}
+
+QPushButton#quitButton {
+    background-color: transparent;
+    color: #12566b;
+}
+
+QLineEdit, QPlainTextEdit, QComboBox, QSpinBox {
+    border: 1px solid #c3d2d8;
+    border-radius: 6px;
+    padding: 5px 8px;
+    background: #ffffff;
+}
+
+QLineEdit:focus, QPlainTextEdit:focus, QComboBox:focus, QSpinBox:focus {
+    border: 1px solid #1a6f89;
+}
+
+QProgressBar {
+    border: none;
+    border-radius: 3px;
+    background-color: #dfe8ec;
+    height: 6px;
+    text-align: center;
+}
+
+QProgressBar::chunk {
+    background-color: #12566b;
+    border-radius: 3px;
+}

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+# Hand the diverted paths back to their rightful owners (gdm3, dconf).
+case "$1" in
+remove | deconfigure)
+	for f in /etc/gdm3/greeter.dconf-defaults /etc/dconf/profile/user; do
+		if dpkg-divert --list "$f" 2>/dev/null | grep -q calicos-defaults; then
+			dpkg-divert --package calicos-defaults --remove --rename "$f" || true
+		fi
+	done
+	;;
+esac
+
+exit 0

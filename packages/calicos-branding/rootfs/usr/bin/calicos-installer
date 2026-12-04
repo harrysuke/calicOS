@@ -1,0 +1,42 @@
+#!/bin/sh
+# calicos-installer - run Calamares with calicOS branding.
+#
+# We deliberately do not ship /etc/calamares/settings.conf. That file belongs
+# to calamares-settings-debian, and Debian keeps it correct across Calamares
+# module changes; overwriting it would mean maintaining a full module sequence
+# ourselves. Instead we copy Debian's settings into a throwaway config
+# directory, point "branding" at calicos, and let Calamares run from there.
+#
+# Consequence: upgrading calamares-settings-debian keeps working, and the only
+# thing calicOS owns is the branding directory.
+set -eu
+
+SETTINGS=/etc/calamares/settings.conf
+BRANDING=/etc/calamares/branding
+
+# Live session only. On an installed system there is nothing to install, and
+# the menu entry should quietly do nothing rather than offer a reinstall.
+if ! grep -q 'boot=live' /proc/cmdline 2>/dev/null; then
+	exit 0
+fi
+
+if [ ! -f "$SETTINGS" ]; then
+	# calamares-settings-debian is missing; fall back to Calamares' own default.
+	exec pkexec calamares
+fi
+
+runtime=$(mktemp -d "${TMPDIR:-/tmp}/calicos-installer.XXXXXX")
+trap 'rm -rf "$runtime"' EXIT INT TERM
+
+cp "$SETTINGS" "$runtime/settings.conf"
+# Match both the top-level "branding: debian" and any indented occurrence.
+sed -i 's/^\([[:space:]]*\)branding:[[:space:]].*/\1branding: calicos/' "$runtime/settings.conf"
+
+if [ -d "$BRANDING" ]; then
+	cp -a "$BRANDING" "$runtime/branding"
+fi
+
+pkexec env DISPLAY="${DISPLAY:-:0}" \
+	XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}" \
+	QT_QPA_PLATFORM=xcb \
+	calamares -c "$runtime"

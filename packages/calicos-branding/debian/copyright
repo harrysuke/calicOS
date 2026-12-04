@@ -1,0 +1,13 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: calicOS
+Source: https://calicos.example/
+
+Files: *
+Copyright: 2026 calicOS Project
+License: CC0-1.0
+ The calicOS visual identity (mark, wallpapers, themes, installer artwork) is
+ released under CC0-1.0 so that it can be redistributed inside the image
+ without further conditions.
+Comment:
+ Debian's own artwork and branding are NOT included. This package deliberately
+ replaces them; see /usr/share/calicos/branding/TRADEMARK.

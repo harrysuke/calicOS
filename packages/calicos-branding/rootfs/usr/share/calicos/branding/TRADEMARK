@@ -1,0 +1,15 @@
+calicOS and Debian
+==================
+
+calicOS is an independent derivative of Debian GNU/Linux. It is built from
+Debian packages plus the calicos-* packages in this repository.
+
+Debian is a registered trademark of Software in the Public Interest, Inc.
+"Debian" is used here only to describe the base system, which is permitted.
+calicOS is not produced, endorsed, reviewed or supported by the Debian Project,
+and no Debian logo, artwork or branding is shipped in this image.
+
+If you believe calicOS uses Debian marks incorrectly, please open an issue:
+https://calicos.example/issues/
+
+The calicOS mark, wallpapers and themes are released under CC0-1.0.

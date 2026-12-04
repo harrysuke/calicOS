@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="calicOS">
+  <title>calicOS</title>
+  <desc>A cute kawaii odd-eyed calico cat: ginger and black patches on white fur with pink ear linings and blush cheeks, one sparkling blue eye and one sparkling amber eye.</desc>
+  <defs>
+    <linearGradient id="calicos-badge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2aa0b8"/>
+      <stop offset="1" stop-color="#061a28"/>
+    </linearGradient>
+    <clipPath id="calicos-head"><path d="M 59.36 42.72 C 46.88 61.44 32.32 90.56 30.24 121.76 C 26.08 142.56 26.08 161.28 36.48 177.92 C 55.2 204.96 90.56 215.36 128 215.36 C 165.44 215.36 200.8 204.96 219.52 177.92 C 229.92 161.28 229.92 142.56 225.76 121.76 C 223.68 90.56 209.12 61.44 196.64 42.72 C 190.4 59.36 180 76 167.52 86.4 C 155.04 94.72 141.52 98.88 128 98.88 C 114.48 98.88 100.96 94.72 88.48 86.4 C 76 76 65.6 59.36 59.36 42.72 Z"/></clipPath>
+  </defs>
+  <rect width="256" height="256" rx="60" fill="url(#calicos-badge)"/>
+  <g clip-path="url(#calicos-head)">
+    <path d="M 59.36 42.72 C 46.88 61.44 32.32 90.56 30.24 121.76 C 26.08 142.56 26.08 161.28 36.48 177.92 C 55.2 204.96 90.56 215.36 128 215.36 C 165.44 215.36 200.8 204.96 219.52 177.92 C 229.92 161.28 229.92 142.56 225.76 121.76 C 223.68 90.56 209.12 61.44 196.64 42.72 C 190.4 59.36 180 76 167.52 86.4 C 155.04 94.72 141.52 98.88 128 98.88 C 114.48 98.88 100.96 94.72 88.48 86.4 C 76 76 65.6 59.36 59.36 42.72 Z" fill="#f7fafb"/>
+    <path d="M 128 98.88 C 113.44 109.28 84.32 117.6 65.6 134.24 C 53.12 145.68 46.88 163.36 42.72 186.24 C 40.64 202.88 40.64 211.2 42.72 221.6 L 13.6 244.48 L 13.6 -5.12 L 128 -5.12 Z" fill="#e6944c"/>
+    <path d="M 128 98.88 C 142.56 109.28 171.68 117.6 190.4 134.24 C 202.88 145.68 209.12 163.36 213.28 186.24 C 215.36 202.88 215.36 211.2 213.28 221.6 L 242.4 244.48 L 242.4 -5.12 L 128 -5.12 Z" fill="#06121f"/>
+    <path d="M 59.36 42.72 C 46.88 61.44 32.32 90.56 30.24 121.76 C 26.08 142.56 26.08 161.28 36.48 177.92 C 55.2 204.96 90.56 215.36 128 215.36 C 165.44 215.36 200.8 204.96 219.52 177.92 C 229.92 161.28 229.92 142.56 225.76 121.76 C 223.68 90.56 209.12 61.44 196.64 42.72 C 190.4 59.36 180 76 167.52 86.4 C 155.04 94.72 141.52 98.88 128 98.88 C 114.48 98.88 100.96 94.72 88.48 86.4 C 76 76 65.6 59.36 59.36 42.72 Z" fill="none" stroke="#f7fafb" stroke-width="10.4"
+          stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 65.6 59.36 C 59.36 76 54.16 90.56 51.04 103.04 C 63.52 100.96 73.92 96.8 80.16 91.6 C 73.92 81.2 69.76 68.72 65.6 59.36 Z" fill="#e89e9c"/>
+    <path d="M 190.4 59.36 C 196.64 76 201.84 90.56 204.96 103.04 C 192.48 100.96 182.08 96.8 175.84 91.6 C 182.08 81.2 186.24 68.72 190.4 59.36 Z" fill="#e89e9c"/>
+  </g>
+  <ellipse cx="63.52" cy="183.12" rx="10.4" ry="4.68" fill="#f0a6a4"/>
+  <ellipse cx="192.48" cy="183.12" rx="10.4" ry="4.68" fill="#f0a6a4"/>
+  <g>
+    <clipPath id="calicos-iris-l"><ellipse cx="96.8" cy="142.56" rx="22.88" ry="27.04"/></clipPath>
+    <ellipse cx="96.8" cy="142.56" rx="22.88" ry="27.04" fill="#1a6c9e" stroke="#06121f" stroke-width="4.16"/>
+    <g clip-path="url(#calicos-iris-l)"><ellipse cx="96.8" cy="157.432" rx="24.024" ry="17.576" fill="#62ceec"/></g>
+    <ellipse cx="96.8" cy="142.56" rx="6.76" ry="14.04" fill="#06121f"/>
+    <ellipse cx="87.96" cy="130.6" rx="7.8" ry="8.84" fill="#ffffff"/>
+    <ellipse cx="106.16" cy="151.92" rx="3.536" ry="3.536" fill="#ffffff"/>
+  </g>
+  <g>
+    <clipPath id="calicos-iris-r"><ellipse cx="159.2" cy="142.56" rx="22.88" ry="27.04"/></clipPath>
+    <ellipse cx="159.2" cy="142.56" rx="22.88" ry="27.04" fill="#b46a16" stroke="#06121f" stroke-width="4.16"/>
+    <g clip-path="url(#calicos-iris-r)"><ellipse cx="159.2" cy="157.432" rx="24.024" ry="17.576" fill="#ffce70"/></g>
+    <ellipse cx="159.2" cy="142.56" rx="6.76" ry="14.04" fill="#06121f"/>
+    <ellipse cx="150.36" cy="130.6" rx="7.8" ry="8.84" fill="#ffffff"/>
+    <ellipse cx="168.56" cy="151.92" rx="3.536" ry="3.536" fill="#ffffff"/>
+  </g>
+  <path d="M121.76 176.88 L134.24 176.88 L128 184.16 Z" fill="#d89290"/>
+  <path d="M128 184.16 L128 189.36 M128 189.36 Q120.72 197.68 112.4 192.48 M128 189.36 Q135.28 197.68 143.6 192.48" fill="none" stroke="#06121f" stroke-width="2.912"
+        stroke-linecap="round"/>
+</svg>

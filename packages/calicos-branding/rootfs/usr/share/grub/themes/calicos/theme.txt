@@ -1,0 +1,45 @@
+# calicOS GRUB theme.
+#
+# Fonts are intentionally not declared: GRUB falls back to the unicode font it
+# already has loaded, which avoids a class of "theme silently ignored because
+# the named .pf2 is missing" failures on the installed system.
+
+desktop-image: "background.png"
+desktop-color: "#06121f"
+
++ boot_menu {
+    left = 12%
+    top = 34%
+    width = 62%
+    height = 46%
+    item_height = 40
+    item_spacing = 8
+    item_padding = 12
+    item_color = "#cfe3ea"
+    selected_item_color = "#ffffff"
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+    icon_width = 0
+    icon_height = 0
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 12%
+    top = 83%
+    width = 62%
+    height = 6
+    fg_color = "#56aaba"
+    bg_color = "#12303e"
+    border_color = "#0a2233"
+    text = ""
+}
+
++ label {
+    top = 89%
+    left = 0
+    width = 100%
+    align = "center"
+    color = "#7fa8b8"
+    text = "calicOS 1.0 (Aegean)  ·  built on Debian GNU/Linux"
+}

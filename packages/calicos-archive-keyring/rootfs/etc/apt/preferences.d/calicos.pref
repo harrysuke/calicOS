@@ -1,0 +1,10 @@
+// calicOS overlay has priority over Debian for the packages it carries.
+//
+// Without this, a calicos-* package with the same name as a Debian package
+// (or a newer Debian version of something we patched) would silently win and
+// undo the branding. Pinning by origin keeps Debian's packages at their
+// normal priority everywhere else.
+Explanation: calicOS overlay packages take priority over Debian
+Package: *
+Pin: origin "repo.calicos.example"
+Pin-Priority: 700

@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""calicOS welcome - first-run orientation.
+
+Shows once per user account: the state file lives in the user's config dir, so
+it does not fire again after an upgrade (that is what the release notes are
+for). `--force` shows it anyway.
+
+On a live session the primary action is the installer; on an installed system
+that row is omitted and the window is purely informational.
+
+Target: GTK 4 + libadwaita 1, both hard dependencies of Debian 13's GNOME 48
+desktop, so this file does not carry a fallback path for their absence.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+
+APP_ID = "org.calicos.Welcome"
+LOGO = "/usr/share/pixmaps/calicos-logo.png"
+STATE = Path(GLib.get_user_config_dir()) / "calicos" / "welcome.state"
+INSTALLER = "/usr/bin/calicos-installer"
+
+DEFAULT_LINKS = {
+    "RELEASE_NOTES_URL": "https://calicos.example/releases/1.0/",
+    "BUG_REPORT_URL": "https://calicos.example/issues/",
+    "SUPPORT_URL": "https://calicos.example/support/",
+}
+
+
+# --- environment -------------------------------------------------------------
+
+
+def read_shell_vars(path: str) -> dict[str, str]:
+    """Parse a KEY=value file such as os-release into a dict."""
+    values: dict[str, str] = {}
+    try:
+        text = Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return values
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        values[key.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
+OS = read_shell_vars("/usr/lib/os-release")
+BUILD = read_shell_vars("/etc/calicos/build-info")
+PRETTY = OS.get("PRETTY_NAME", "calicOS")
+CODENAME = OS.get("CALICOS_CODENAME", "").capitalize()
+LINKS = {key: OS.get(key, default) for key, default in DEFAULT_LINKS.items()}
+
+
+def is_live() -> bool:
+    try:
+        return "boot=live" in Path("/proc/cmdline").read_text(encoding="utf-8")
+    except OSError:
+        return False
+
+
+def already_seen() -> bool:
+    return STATE.is_file()
+
+
+def mark_seen() -> None:
+    try:
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        STATE.write_text(OS.get("VERSION_ID", "1.0") + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def open_uri(uri: str) -> None:
+    try:
+        Gtk.UriLauncher(uri=uri).launch(None, None, None)
+    except AttributeError:  # GTK < 4.10
+        Gio.AppInfo.launch_default_for_uri(uri, None)
+
+
+def launch_installer() -> None:
+    try:
+        subprocess.Popen([INSTALLER])
+    except OSError as exc:
+        print(f"calicos-welcome: cannot start installer: {exc}", file=sys.stderr)
+
+
+# --- UI ---------------------------------------------------------------------
+
+
+def action_row(title: str, subtitle: str, label: str, callback, suggested: bool = False):
+    row = Adw.ActionRow(title=title, subtitle=subtitle)
+    button = Gtk.Button(label=label, valign=Gtk.Align.CENTER)
+    button.add_css_class("suggested-action" if suggested else "flat")
+    button.connect("clicked", lambda *_: callback())
+    row.add_suffix(button)
+    row.set_activatable_widget(button)
+    return row
+
+
+def build_content() -> Gtk.Widget:
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+    box.set_margin_top(28)
+    box.set_margin_bottom(24)
+    box.set_margin_start(24)
+    box.set_margin_end(24)
+
+    logo = Gtk.Image.new_from_file(LOGO)
+    logo.set_pixel_size(112)
+    logo.set_halign(Gtk.Align.CENTER)
+    box.append(logo)
+
+    title = Gtk.Label(label=PRETTY, justify=Gtk.Justification.CENTER)
+    title.add_css_class("title-1")
+    box.append(title)
+
+    tagline = " · ".join(part for part in (CODENAME, "built on Debian GNU/Linux") if part)
+    subtitle = Gtk.Label(label=tagline, justify=Gtk.Justification.CENTER)
+    subtitle.add_css_class("dim-label")
+    box.append(subtitle)
+
+    group = Adw.PreferencesGroup(title="Getting started")
+
+    if is_live():
+        group.add(
+            action_row(
+                "Install calicOS",
+                "Erase this computer, or install alongside what is already there.",
+                "Install",
+                launch_installer,
+                suggested=True,
+            )
+        )
+
+    for title_text, subtitle_text, key in (
+        ("Release notes", f"What changed in {PRETTY}.", "RELEASE_NOTES_URL"),
+        ("Report a problem", "Hardware we have never seen is the most useful report.", "BUG_REPORT_URL"),
+        ("Get help", "Documentation and community support.", "SUPPORT_URL"),
+    ):
+        group.add(action_row(title_text, subtitle_text, "Open", lambda k=key: open_uri(LINKS[k])))
+
+    box.append(group)
+
+    footer = Gtk.Label(
+        label=(
+            "calicOS is an independent derivative of Debian GNU/Linux and is not "
+            "produced, endorsed or supported by the Debian Project."
+        ),
+        wrap=True,
+        justify=Gtk.Justification.CENTER,
+        max_width_chars=56,
+    )
+    footer.add_css_class("dim-label")
+    footer.add_css_class("caption")
+    box.append(footer)
+
+    build = BUILD.get("BUILD_ID")
+    if build:
+        stamp = Gtk.Label(label=f"build {build}", justify=Gtk.Justification.CENTER)
+        stamp.add_css_class("dim-label")
+        stamp.add_css_class("caption")
+        box.append(stamp)
+
+    scroller = Gtk.ScrolledWindow()
+    scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    scroller.set_child(box)
+    return scroller
+
+
+class WelcomeApp(Adw.Application):
+    def __init__(self) -> None:
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.NON_UNIQUE)
+
+    def do_activate(self) -> None:
+        window = Adw.ApplicationWindow(application=self)
+        window.set_title(PRETTY)
+        window.set_default_size(680, 640)
+
+        shell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        shell.append(Adw.HeaderBar())
+        shell.append(build_content())
+        window.set_child(shell)
+
+        window.connect("close-request", self._on_close)
+        window.present()
+
+    def _on_close(self, *_args) -> bool:
+        mark_seen()
+        return False
+
+
+def main(argv: list[str]) -> int:
+    if "--force" not in argv and already_seen():
+        return 0
+    return WelcomeApp().run([argv[0]])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

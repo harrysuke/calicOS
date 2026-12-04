@@ -1,0 +1,13 @@
+PRETTY_NAME="calicOS 1.0 (Aegean)"
+NAME="calicOS"
+VERSION_ID="1.0"
+VERSION="1.0 (Aegean)"
+VERSION_CODENAME=trixie
+ID=calicos
+ID_LIKE=debian
+HOME_URL="https://calicos.example/"
+SUPPORT_URL="https://calicos.example/support/"
+BUG_REPORT_URL="https://calicos.example/issues/"
+PRIVACY_POLICY_URL="https://calicos.example/privacy/"
+DEBIAN_CODENAME=trixie
+CALICOS_CODENAME=aegean

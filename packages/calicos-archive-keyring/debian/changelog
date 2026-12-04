@@ -1,0 +1,7 @@
+calicos-archive-keyring (1.0) unstable; urgency=medium
+
+  * Initial release for calicOS 1.0 "Aegean".
+  * Disabled-by-default apt source for the calicos overlay archive; the
+    postinst enables it once a real keyring is installed.
+
+ -- calicOS Build <build@calicos.example>  Fri, 04 Dec 2026 10:00:00 +0000

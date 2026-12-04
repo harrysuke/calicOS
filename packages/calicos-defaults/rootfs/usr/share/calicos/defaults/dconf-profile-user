@@ -1,0 +1,9 @@
+# calicOS dconf profile.
+#
+# Without this file the system database compiled from
+# /etc/dconf/db/local.d/00-calicos is never read, and every default in it is
+# silently inert. Debian ships this profile already in most installs; it is
+# installed through /usr/lib/calicos/install-override so that this holds
+# whether or not the owning package is present.
+user-db:user
+system-db:local

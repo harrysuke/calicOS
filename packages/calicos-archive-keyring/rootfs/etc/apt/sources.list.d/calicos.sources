@@ -1,0 +1,13 @@
+Types: deb
+# The overlay archive. It carries calicos-* packages only; Debian's own
+# trixie and trixie-security sources stay untouched, so base-system security
+# updates keep coming from the Debian security team.
+URIs: https://repo.calicos.example/debian/
+Suites: trixie
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/calicos-archive-keyring.gpg
+# Enabled by the postinst once /usr/share/keyrings/calicos-archive-keyring.gpg
+# contains a real key. Shipping it disabled means an image built before the
+# archive exists still has a clean `apt update`.
+Enabled: no

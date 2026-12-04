@@ -1,0 +1,8 @@
+// calicOS apt policy.
+//
+// Retries matter more than they look: the target audience is laptops on
+// consumer Wi-Fi, where a single flaky fetch during `apt upgrade` is the most
+// common reason an update is abandoned half-way.
+Acquire::Retries "3";
+Acquire::http::Timeout "30";
+Acquire::https::Timeout "30";

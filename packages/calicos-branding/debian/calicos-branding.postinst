@@ -1,0 +1,71 @@
+#!/bin/sh
+set -e
+
+BRAND=/usr/share/calicos/branding
+OVERRIDE=/usr/lib/calicos/install-override
+
+case "$1" in
+configure)
+	# 1. Distribution identity.
+	#
+	# These five paths are owned by base-files (or, for /etc/lsb-release, by
+	# lsb-release). They are the only files calicOS places outside the dpkg
+	# database, and they are placed through dpkg-divert so that an upgrade of
+	# base-files cannot revert the identity. Everything else in this package
+	# is a normal dpkg-tracked file.
+	"$OVERRIDE" "$BRAND/os-release" /usr/lib/os-release
+	"$OVERRIDE" "$BRAND/issue" /etc/issue
+	"$OVERRIDE" "$BRAND/issue.net" /etc/issue.net
+	"$OVERRIDE" "$BRAND/lsb-release" /etc/lsb-release
+	"$OVERRIDE" "$BRAND/debian_version" /etc/debian_version
+
+	# 2. Plymouth. Register as the highest-priority default theme; the
+	#    initramfs rebuild happens in the live-build chroot hook.
+	if [ -d /usr/share/plymouth/themes ] && command -v update-alternatives >/dev/null 2>&1; then
+		update-alternatives --install \
+			/usr/share/plymouth/themes/default.plymouth default.plymouth \
+			/usr/share/plymouth/themes/calicos/calicos.plymouth 200 || true
+	fi
+
+	# 3. Icon and desktop caches.
+	if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+		gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+	fi
+	if command -v update-desktop-database >/dev/null 2>&1; then
+		update-desktop-database -q /usr/share/applications || true
+	fi
+	if command -v fc-cache >/dev/null 2>&1; then
+		fc-cache -f >/dev/null 2>&1 || true
+	fi
+
+	# 4. Debian artwork. Trademark compliance (F6) requires a derivative to
+	#    be clearly distinguishable, so the Debian logo must not be shipped.
+	#    Divert first so a desktop-base upgrade cannot put it back.
+	for logo in /usr/share/pixmaps/debian-logo.png \
+		/usr/share/desktop-base/debian-logos/*.png; do
+		if [ -e "$logo" ]; then
+			if ! dpkg-divert --list "$logo" 2>/dev/null | grep -q calicos-branding; then
+				dpkg-divert --package calicos-branding \
+					--divert "$logo.calicos-orig" --rename "$logo" >/dev/null 2>&1 || true
+			fi
+			rm -f "$logo"
+		fi
+	done
+
+	# 5. GRUB theme, but only on a machine that actually has GRUB installed.
+	#    Inside the live-build chroot /boot/grub/grub.cfg does not exist, so
+	#    this is a no-op during the ISO build and does the right thing after
+	#    Calamares has written the system to disk.
+	if [ -e /boot/grub/grub.cfg ] && [ -d /usr/share/grub/themes/calicos ]; then
+		mkdir -p /boot/grub/themes
+		cp -a /usr/share/grub/themes/calicos /boot/grub/themes/ 2>/dev/null || true
+		if command -v update-grub >/dev/null 2>&1; then
+			update-grub >/dev/null 2>&1 || true
+		fi
+	fi
+	;;
+abort-upgrade | abort-remove | abort-deconfigure) ;;
+*) ;;
+esac
+
+exit 0

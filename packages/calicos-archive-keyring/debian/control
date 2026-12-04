@@ -1,0 +1,23 @@
+Source: calicos-archive-keyring
+Section: admin
+Priority: optional
+Maintainer: calicOS Build <build@calicos.example>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://calicos.example/
+
+Package: calicos-archive-keyring
+Architecture: all
+Depends: ${misc:Depends}, apt
+Recommends: gpgv
+Description: GPG key and apt source for the calicOS package archive
+ Registers the calicOS overlay repository, which carries the calicos-*
+ packages and nothing else: users keep Debian's own trixie and
+ trixie-security sources, so the Debian security team keeps patching the
+ base system (update model D4).
+ .
+ The source is shipped disabled and is enabled automatically once a real
+ keyring is present in /usr/share/keyrings. Until then the image is built
+ entirely from local .debs and never points apt at a repository that does
+ not exist yet.

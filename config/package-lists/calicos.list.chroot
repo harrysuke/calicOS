@@ -1,0 +1,23 @@
+# calicOS 1.0 "Aegean" - contents of the live rootfs.
+#
+# One package list, one line per thing that ships. calicos-meta carries the
+# whole application set as dependencies (see packages/calicos-meta/debian/
+# control); the rest is listed explicitly so a broken meta package cannot
+# silently produce an image with no desktop or no installer.
+#
+# Package names are resolved against Debian trixie main/contrib/non-free-firmware
+# plus the local .debs in config/packages.chroot/.
+
+calicos-meta
+
+# Identity packages, listed individually on purpose: if one of these fails to
+# build, the build should fail rather than produce an unbranded image.
+calicos-branding
+calicos-defaults
+calicos-welcome
+calicos-archive-keyring
+
+# Installer (decision D7). calamares-settings-debian provides the tested
+# module sequence; calicos-branding only adds the branding directory.
+calamares
+calamares-settings-debian

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to calicOS
+Comment=First-run orientation
+Exec=calicos-welcome
+Icon=calicos-logo
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=8
+OnlyShowIn=GNOME;

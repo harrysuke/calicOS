@@ -1,0 +1,22 @@
+# calicOS greeter defaults.
+#
+# gdm3 owns this path, so calicos-defaults installs it over a dpkg diversion
+# (see /usr/lib/calicos/install-override) and the source lives in
+# /usr/share/calicos/defaults/. A gdm3 upgrade therefore cannot revert the
+# greeter to Debian artwork.
+#
+# This is the first screen a user sees, which is why it gets a full-bleed dark
+# wallpaper rather than a flat colour: the handover to the (dark) calicOS
+# desktop then has no visible flash.
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/calicos/calicos-gdm-background.png'
+picture-uri-dark='file:///usr/share/backgrounds/calicos/calicos-gdm-background.png'
+picture-options='zoom'
+primary-color='#0a2233'
+color-shading-type='solid'
+
+[org/gnome/login-screen]
+logo='/usr/share/pixmaps/calicos-gdm-logo.png'
+banner-message-enable=false
+disable-user-list=false

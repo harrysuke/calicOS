@@ -1,0 +1,137 @@
+# calicOS "Aegean" Plymouth theme (script plugin).
+#
+# Boot is a rising tide: the water climbs with boot progress, the mark fades in
+# and breathes while we wait. Deliberately no trigonometry -- the plymouth script
+# interpreter is
+# small, so animation is driven by a frame counter and a triangle wave.
+#
+# All callbacks that plymouth can invoke are registered, because a missing
+# callback makes the splash hang instead of falling back.
+
+screen_width = Window.GetWidth();
+screen_height = Window.GetHeight();
+
+Window.SetBackgroundTopColor (0.016, 0.043, 0.075);
+Window.SetBackgroundBottomColor (0.008, 0.020, 0.031);
+
+# --- static art -------------------------------------------------------------
+
+bg_image = Image ("bg.png");
+bg_sprite = Sprite (bg_image);
+bg_sprite.SetX ((screen_width - bg_image.GetWidth()) / 2);
+bg_sprite.SetY ((screen_height - bg_image.GetHeight()) / 2);
+bg_sprite.SetZ (-100);
+
+logo_image = Image ("logo.png");
+logo_sprite = Sprite (logo_image);
+logo_sprite.SetX ((screen_width - logo_image.GetWidth()) / 2);
+logo_sprite.SetY (screen_height * 0.28);
+logo_sprite.SetZ (10);
+logo_sprite.SetOpacity (0.0);
+
+water_image = Image ("water.png");
+water_sprite = Sprite (water_image);
+water_sprite.SetX ((screen_width - water_image.GetWidth()) / 2);
+water_sprite.SetY (screen_height);
+water_sprite.SetZ (20);
+
+# text line, reused for messages and for the disk-unlock prompt
+text_sprite = Sprite (Image.Text (" ", 1.0, 1.0, 1.0, 0.0));
+text_sprite.SetZ (40);
+text_sprite.SetOpacity (0.0);
+
+# --- state ------------------------------------------------------------------
+
+frame = 0;
+fade = 0.0;
+tide = 0.0;
+tide_target = 0.0;
+text_visible = 0;
+
+fun set_text (message)
+  text_image = Image.Text (message, 0.86, 0.94, 0.97, 1.0);
+  text_sprite.SetImage (text_image);
+  text_sprite.SetX ((screen_width - text_image.GetWidth()) / 2);
+  text_sprite.SetY (screen_height * 0.74);
+  text_sprite.SetOpacity (1.0);
+  text_visible = 1;
+end
+
+fun clear_text ()
+  text_sprite.SetOpacity (0.0);
+  text_visible = 0;
+end
+
+# --- animation --------------------------------------------------------------
+
+fun refresh_callback ()
+  frame = frame + 1;
+
+  # fade the mark in over roughly half a second
+  if fade < 1.0 then
+    fade = fade + 0.02;
+    if fade > 1.0 then fade = 1.0; end
+  end
+
+  # triangle wave 0..1..0 over 120 frames, used as a gentle breath
+  phase = frame % 120;
+  if phase < 60 then
+    breath = phase / 60.0;
+  else
+    breath = (120 - phase) / 60.0;
+  end
+  logo_sprite.SetOpacity (fade * (0.90 + 0.10 * breath));
+
+  # ease the tide towards the reported progress so a jumpy boot still looks calm
+  tide = tide + (tide_target - tide) * 0.08;
+  water_sprite.SetY (screen_height - (screen_height * 0.34) * tide);
+  water_sprite.SetOpacity (0.45 + 0.55 * tide);
+end
+
+# --- plymouth callbacks -----------------------------------------------------
+
+fun boot_progress_callback (duration, progress)
+  tide_target = progress;
+  if tide_target > 1.0 then tide_target = 1.0; end
+  if tide_target < 0.0 then tide_target = 0.0; end
+end
+
+fun message_callback (message)
+  set_text (message);
+end
+
+fun hide_message_callback ()
+  clear_text ();
+end
+
+fun display_normal_callback ()
+  clear_text ();
+end
+
+fun display_password_callback (prompt, bullets)
+  line = prompt;
+  count = 0;
+  while count < bullets
+    line = line + " *";
+    count = count + 1;
+  end
+  set_text (line);
+end
+
+fun display_question_callback (prompt, entry)
+  set_text (prompt + " " + entry);
+end
+
+# Plymouth tears the splash down itself once boot hands over; doing anything
+# here (including Plymouth.Quit()) can leave a black frame behind the greeter.
+fun quit_callback ()
+end
+
+Plymouth.SetRefreshFunction (refresh_callback);
+Plymouth.SetBootProgressFunction (boot_progress_callback);
+Plymouth.SetMessageFunction (message_callback);
+Plymouth.SetHideMessageFunction (hide_message_callback);
+Plymouth.SetDisplayNormalFunction (display_normal_callback);
+Plymouth.SetDisplayPasswordFunction (display_password_callback);
+Plymouth.SetDisplayQuestionFunction (display_question_callback);
+Plymouth.SetQuitFunction (quit_callback);

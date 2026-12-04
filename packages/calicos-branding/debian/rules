@@ -1,0 +1,22 @@
+#!/usr/bin/make -f
+# calicOS packaging.
+#
+# Branding assets are *generated* (tools/gen-assets.py) and live in branding/.
+# The staging step below copies them into rootfs/ so dh_install has a single,
+# predictable tree to work from. It runs as part of the build, so a .deb can
+# never be produced from stale artwork.
+
+export DH_VERBOSE = 1
+
+STAGE := $(CURDIR)/../../tools/stage-branding.sh
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	sh $(STAGE) --package calicos-branding
+
+override_dh_auto_clean:
+	-sh $(STAGE) --package calicos-branding --clean
+
+override_dh_auto_test:

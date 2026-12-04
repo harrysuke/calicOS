@@ -1,0 +1,25 @@
+Source: calicos-defaults
+Section: misc
+Priority: optional
+Maintainer: calicOS Build <build@calicos.example>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://calicos.example/
+
+Package: calicos-defaults
+Architecture: all
+Depends: ${misc:Depends},
+         calicos-branding (>= 1.0),
+         dconf-cli,
+         dconf-gsettings-backend
+Recommends: gdm3,
+            unattended-upgrades
+Description: calicOS system-wide desktop and system defaults
+ Ships the dconf system database that gives GNOME 48 the calicOS look
+ (accent colour, wallpaper pair, icon theme, fonts), the GDM greeter
+ configuration, kernel and journald tuning, the GRUB branding defaults and
+ the apt policy that keeps security updates flowing.
+ .
+ Everything here is a package, not a post-install edit, so `apt upgrade`
+ delivers new defaults to machines that are already installed.

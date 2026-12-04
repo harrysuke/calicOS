@@ -1,0 +1,50 @@
+#!/bin/sh
+# Rebrand the bootloader menus on the finished ISO.
+#
+# live-build generates grub.cfg and the isolinux menus itself, and it is right
+# to let it: they embed the exact kernel version of this build. Rather than
+# replacing those files (which would break on the next kernel update), this
+# hook makes two surgical edits:
+#
+#   1. point GRUB at the calicOS theme, once;
+#   2. replace Debian's product name in the visible menu text.
+#
+# The theme files themselves arrive via config/includes.binary, staged from
+# branding/ by tools/stage-branding.sh.
+set -e
+
+# live-build runs binary hooks from the build root; older versions from binary/.
+if [ -d binary/boot/grub ]; then
+	cd binary
+fi
+
+if [ ! -d boot/grub ]; then
+	echo "calicOS: no grub directory in the binary stage, skipping boot branding"
+	exit 0
+fi
+
+THEME_LINE='set theme=($root)/boot/grub/themes/calicos/theme.txt'
+
+if [ -f boot/grub/grub.cfg ]; then
+	if ! grep -q 'themes/calicos/theme.txt' boot/grub/grub.cfg; then
+		# Insert before the first menuentry so the theme is in effect for the
+		# whole menu, including the timeout progress bar.
+		sed -i "0,/^menuentry/s|^menuentry|$THEME_LINE\nmenuentry|" boot/grub/grub.cfg
+	fi
+	sed -i 's|Debian GNU/Linux|calicOS|g' boot/grub/grub.cfg
+fi
+
+# syslinux / isolinux menus (the BIOS boot path)
+for cfg in isolinux/*.cfg; do
+	[ -f "$cfg" ] || continue
+	sed -i 's|Debian GNU/Linux|calicOS|g' "$cfg"
+done
+
+# UEFI: the ESP image contains a second grub.cfg for the "boot from ISO" path.
+for cfg in boot/grub/*.cfg; do
+	[ -f "$cfg" ] || continue
+	sed -i 's|Debian GNU/Linux|calicOS|g' "$cfg"
+done
+
+echo "calicOS: boot menus rebranded"
+exit 0

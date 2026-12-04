@@ -1,0 +1,23 @@
+#!/bin/sh
+set -e
+
+KEYRING=/usr/share/keyrings/calicos-archive-keyring.gpg
+SOURCES=/etc/apt/sources.list.d/calicos.sources
+
+case "$1" in
+configure)
+	# The source ships disabled. Enable it only when the keyring actually
+	# contains a public key, so an image built before the archive exists
+	# still has a working `apt update`.
+	if [ -s "$KEYRING" ] && [ -f "$SOURCES" ]; then
+		if command -v gpg >/dev/null 2>&1 &&
+			gpg --show-keys --with-colons "$KEYRING" 2>/dev/null | grep -q '^pub:'; then
+			sed -i 's/^Enabled: no$/Enabled: yes/' "$SOURCES"
+		fi
+	fi
+	;;
+abort-upgrade | abort-remove | abort-deconfigure) ;;
+*) ;;
+esac
+
+exit 0

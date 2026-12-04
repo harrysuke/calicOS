@@ -1,0 +1,48 @@
+#!/bin/sh
+# Point the image's apt sources at the canonical Debian mirrors.
+#
+# A release build bootstraps from snapshot.debian.org so that the package set
+# is reproducible (finding F7). That URL must not survive into the image: a
+# user who installed calicOS 1.0 from a December snapshot still needs to reach
+# today's security archive, not a frozen copy of it (decision D4 - inherit and
+# overlay).
+#
+# Debian 13 can express sources either way, so match whatever live-build
+# generated instead of adding a duplicate definition.
+set -e
+
+DEBIAN="http://deb.debian.org/debian/"
+SECURITY="http://security.debian.org/debian-security/"
+COMPONENTS="main contrib non-free-firmware"
+
+if [ -f /etc/apt/sources.list.d/debian.sources ]; then
+	cat >/etc/apt/sources.list.d/debian.sources <<EOF
+Types: deb
+URIs: $DEBIAN
+Suites: trixie trixie-updates
+Components: $COMPONENTS
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: $SECURITY
+Suites: trixie-security
+Components: $COMPONENTS
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+	# Keep only comments here so apt does not read the same archive twice.
+	{
+		echo '# calicOS: the Debian base is defined in'
+		echo '# /etc/apt/sources.list.d/debian.sources, the overlay in'
+		echo '# /etc/apt/sources.list.d/calicos.sources.'
+	} >/etc/apt/sources.list
+else
+	cat >/etc/apt/sources.list <<EOF
+# calicOS 1.0 - Debian base plus the calicos overlay.
+# The overlay lives in /etc/apt/sources.list.d/calicos.sources.
+deb $DEBIAN trixie $COMPONENTS
+deb $DEBIAN trixie-updates $COMPONENTS
+deb $SECURITY trixie-security $COMPONENTS
+EOF
+fi
+
+exit 0

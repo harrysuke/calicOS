@@ -1,0 +1,48 @@
+#!/bin/sh
+set -e
+
+GREETER=/etc/gdm3/greeter.dconf-defaults
+PROFILE=/etc/dconf/profile/user
+DEFAULTS=/usr/share/calicos/defaults
+OVERRIDE=/usr/lib/calicos/install-override
+
+case "$1" in
+configure)
+	# Both of these paths belong to other packages (gdm3, dconf), so they are
+	# installed over a diversion; see install-override for the reasoning.
+	if [ -d /etc/gdm3 ] || [ -e "$GREETER" ]; then
+		"$OVERRIDE" "$DEFAULTS/greeter.dconf-defaults" "$GREETER" calicos-defaults
+	fi
+
+	# The dconf profile is what makes /etc/dconf/db/local visible at all.
+	# Install it unconditionally: if the file is missing the system database
+	# is inert, which is the single most confusing failure mode in this
+	# package.
+	"$OVERRIDE" "$DEFAULTS/dconf-profile-user" "$PROFILE" calicos-defaults
+
+	# Compile the system database. This is what actually makes the defaults
+	# visible to GSettings; without it 00-calicos is just a text file.
+	if command -v dconf >/dev/null 2>&1; then
+		dconf update || true
+	fi
+
+	# Refresh the caches that were built before this package existed.
+	if command -v update-desktop-database >/dev/null 2>&1; then
+		update-desktop-database -q /usr/share/applications || true
+	fi
+	if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+		gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+	fi
+
+	# Rebuild the initramfs only on a real running system. Inside the
+	# live-build chroot this is a no-op; the chroot hook does the single
+	# rebuild at the end, for everything.
+	if [ -d /run/systemd/system ] && [ -x /usr/sbin/update-initramfs ]; then
+		update-initramfs -u -k all >/dev/null 2>&1 || true
+	fi
+	;;
+abort-upgrade | abort-remove | abort-deconfigure) ;;
+*) ;;
+esac
+
+exit 0
